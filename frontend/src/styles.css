@@ -1,0 +1,2844 @@
+﻿/* =========================================================
+   I AM THE ONE v2 + v3 Visual Layer
+   Drop-in src/styles.css
+   - Stable for v2
+   - Includes safer v3 graphics treatment
+   - Supports customer + operator style blocks
+   ========================================================= */
+
+/* -----------------------------
+   Reset / Base
+----------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Core background */
+  --bg-0: #07111a;
+  --bg-1: #0b1f2d;
+  --bg-2: #10283a;
+  --bg-3: #142f44;
+
+  /* Surface */
+  --panel: rgba(12, 20, 30, 0.78);
+  --panel-2: rgba(16, 28, 42, 0.84);
+  --panel-3: rgba(20, 34, 50, 0.88);
+
+  /* Borders */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Text */
+  --text: rgba(255, 255, 255, 0.95);
+  --muted: rgba(255, 255, 255, 0.70);
+  --dim: rgba(255, 255, 255, 0.50);
+
+  /* Brand */
+  --accent: #ff9a3c;
+  --accent-2: #59e1ff;
+  --accent-3: #9b7bff;
+  --success: #43e6a1;
+  --warning: #ffd25f;
+  --danger: #ff6d7a;
+
+  /* Shadows / glow */
+  --shadow-soft: 0 14px 36px rgba(0, 0, 0, 0.35);
+  --shadow-deep: 0 20px 44px rgba(0, 0, 0, 0.48);
+  --glow-accent: 0 0 0 1px rgba(255, 154, 60, 0.15), 0 12px 34px rgba(0, 0, 0, 0.34);
+  --glow-cyan: 0 0 0 1px rgba(89, 225, 255, 0.14), 0 12px 34px rgba(0, 0, 0, 0.34);
+
+  /* Radius */
+  --r-xs: 10px;
+  --r-sm: 14px;
+  --r-md: 18px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+
+  /* Layout */
+  --page-max: 1500px;
+  --pad-page: clamp(14px, 2vw, 24px);
+  --pad-panel: clamp(14px, 2vw, 22px);
+
+  /* Motion */
+  --ease: 180ms ease;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 154, 60, 0.14), transparent 30%),
+    radial-gradient(circle at 100% 0%, rgba(89, 225, 255, 0.14), transparent 30%),
+    radial-gradient(circle at 50% 100%, rgba(155, 123, 255, 0.12), transparent 35%),
+    linear-gradient(180deg, var(--bg-0), var(--bg-1) 42%, var(--bg-2) 100%);
+  background-attachment: fixed;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(255, 154, 60, 0.28);
+  color: #fff;
+}
+
+/* -----------------------------
+   Scrollbar
+----------------------------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* -----------------------------
+   Generic Layout Helpers
+----------------------------- */
+
+.app,
+.app-shell,
+.page-shell,
+.shell,
+.layout-root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.page-shell,
+.shell,
+.layout-root {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--pad-page);
+}
+
+.layout,
+.app-layout,
+.content-grid {
+  display: grid;
+  gap: clamp(14px, 2vw, 22px);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.two-col,
+.two-column,
+.dashboard-layout {
+  display: grid;
+  gap: clamp(14px, 2vw, 22px);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1100px) {
+  .two-col,
+  .two-column,
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.9fr);
+    align-items: start;
+  }
+}
+
+/* -----------------------------
+   Shared Surfaces
+----------------------------- */
+
+.panel,
+.card,
+.sidebar-panel,
+.product-card,
+.metric-card,
+.console-card,
+.checkout-card,
+.glass,
+.surface {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0)),
+    var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.panel,
+.card,
+.sidebar-panel,
+.metric-card,
+.console-card,
+.checkout-card,
+.glass,
+.surface {
+  padding: var(--pad-panel);
+}
+
+.panel::before,
+.card::before,
+.sidebar-panel::before,
+.product-card::before,
+.metric-card::before,
+.console-card::before,
+.checkout-card::before,
+.glass::before,
+.surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.06),
+      rgba(255, 255, 255, 0.015) 22%,
+      rgba(255, 255, 255, 0) 50%
+    );
+  opacity: 0.75;
+}
+
+.panel:hover,
+.card:hover,
+.sidebar-panel:hover,
+.metric-card:hover,
+.console-card:hover,
+.checkout-card:hover,
+.glass:hover,
+.surface:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* -----------------------------
+   Header / Hero
+----------------------------- */
+
+.topbar,
+.app-header,
+.header-bar,
+.hero,
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(16px, 2vw, 24px);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 154, 60, 0.15), transparent 28%),
+    radial-gradient(circle at 100% 0%, rgba(89, 225, 255, 0.14), transparent 30%),
+    linear-gradient(180deg, rgba(17, 31, 46, 0.95), rgba(11, 22, 33, 0.9));
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-deep);
+}
+
+.topbar::after,
+.app-header::after,
+.header-bar::after,
+.hero::after,
+.hero-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% 0 -10%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(89, 225, 255, 0.2),
+    rgba(255, 154, 60, 0.25),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.hero-title,
+.page-title,
+.brand-title,
+h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  font-weight: 800;
+}
+
+.hero-subtitle,
+.page-subtitle,
+.section-subtitle,
+.muted {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: clamp(0.94rem, 1.35vw, 1.05rem);
+}
+
+/* -----------------------------
+   Typography
+----------------------------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text);
+  line-height: 1.15;
+}
+
+h2,
+.section-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.08rem, 1.6vw, 1.4rem);
+  font-weight: 750;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+}
+
+p {
+  margin: 0;
+}
+
+small,
+.caption,
+.helper,
+.microcopy {
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+/* -----------------------------
+   Toolbar / Controls
+----------------------------- */
+
+.toolbar,
+.control-bar,
+.filters,
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.input,
+.input-field,
+.search-input,
+select,
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
+}
+
+.input:focus,
+.input-field:focus,
+.search-input:focus,
+select:focus,
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+  border-color: rgba(89, 225, 255, 0.35);
+  box-shadow: 0 0 0 4px rgba(89, 225, 255, 0.08);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+label {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+/* -----------------------------
+   Buttons
+----------------------------- */
+
+.btn,
+button,
+.button {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 10px 14px;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    transform var(--ease),
+    border-color var(--ease),
+    box-shadow var(--ease),
+    background var(--ease),
+    opacity var(--ease);
+}
+
+.btn:hover,
+button:hover,
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active,
+button:active,
+.button:active {
+  transform: translateY(0);
+}
+
+button:disabled,
+.btn:disabled,
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.btn-primary,
+button.primary,
+.button.primary {
+  background:
+    linear-gradient(180deg, rgba(255, 185, 108, 0.2), rgba(255, 154, 60, 0.1)),
+    linear-gradient(135deg, rgba(255, 154, 60, 0.95), rgba(255, 124, 38, 0.95));
+  border-color: rgba(255, 173, 94, 0.35);
+  box-shadow: var(--glow-accent);
+}
+
+.btn-secondary,
+button.secondary,
+.button.secondary {
+  background:
+    linear-gradient(180deg, rgba(127, 235, 255, 0.12), rgba(89, 225, 255, 0.05)),
+    rgba(255, 255, 255, 0.03);
+  border-color: rgba(89, 225, 255, 0.22);
+  box-shadow: var(--glow-cyan);
+}
+
+.btn-ghost,
+button.ghost,
+.button.ghost {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: var(--border);
+}
+
+.btn-danger,
+button.danger,
+.button.danger {
+  background: linear-gradient(135deg, rgba(255, 109, 122, 0.95), rgba(210, 66, 94, 0.95));
+  border-color: rgba(255, 109, 122, 0.32);
+  box-shadow: 0 0 0 1px rgba(255, 109, 122, 0.14), 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+.btn-success,
+button.success,
+.button.success {
+  background: linear-gradient(135deg, rgba(67, 230, 161, 0.95), rgba(45, 188, 130, 0.95));
+  border-color: rgba(67, 230, 161, 0.28);
+  color: #07110d;
+}
+
+/* -----------------------------
+   Pills / Badges / Status
+----------------------------- */
+
+.pill,
+.badge,
+.tag,
+.status-badge,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+}
+
+.badge.ok,
+.status-badge.ok,
+.pill.ok {
+  color: #dffff2;
+  background: rgba(67, 230, 161, 0.10);
+  border-color: rgba(67, 230, 161, 0.22);
+}
+
+.badge.warn,
+.status-badge.warn,
+.pill.warn {
+  color: #fff7dc;
+  background: rgba(255, 210, 95, 0.10);
+  border-color: rgba(255, 210, 95, 0.2);
+}
+
+.badge.err,
+.status-badge.err,
+.pill.err {
+  color: #ffe8eb;
+  background: rgba(255, 109, 122, 0.10);
+  border-color: rgba(255, 109, 122, 0.22);
+}
+
+.badge.live,
+.status-badge.live,
+.pill.live {
+  color: #e7fbff;
+  background: rgba(89, 225, 255, 0.10);
+  border-color: rgba(89, 225, 255, 0.22);
+}
+
+/* -----------------------------
+   Product Grid / Catalog
+----------------------------- */
+
+.products-grid,
+.product-grid,
+.catalog-grid,
+.grid-products {
+  display: grid;
+  gap: clamp(12px, 1.7vw, 18px);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.product-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  transition:
+    transform var(--ease),
+    box-shadow var(--ease),
+    border-color var(--ease),
+    background var(--ease);
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(89, 225, 255, 0.18);
+  box-shadow:
+    0 0 0 1px rgba(89, 225, 255, 0.10),
+    0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.product-card img:not(.sidebar-thumb):not(.cart-thumb):not(.thumb) {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 154, 60, 0.08), transparent 35%),
+    rgba(255, 255, 255, 0.03);
+}
+
+.product-title,
+.product-name {
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.product-subtitle,
+.product-sku,
+.product-meta {
+  color: var(--dim);
+  font-size: 0.88rem;
+}
+
+.product-price,
+.price {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.product-actions,
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* -----------------------------
+   Sidebar / Cart / Order List
+----------------------------- */
+
+.sidebar,
+.side-panel,
+.cart-sidebar,
+.order-sidebar {
+  display: grid;
+  gap: 14px;
+}
+
+.sidebar-panel,
+.cart-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.sidebar-list,
+.cart-list,
+.order-list {
+  display: grid;
+  gap: 10px;
+}
+
+.cart-row,
+.sidebar-row,
+.order-row,
+.line-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-thumb,
+.cart-thumb,
+.thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 154, 60, 0.10), transparent 35%),
+    rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.cart-name,
+.sidebar-name,
+.order-name {
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.cart-meta,
+.sidebar-meta,
+.order-meta {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.cart-price,
+.sidebar-price,
+.order-price {
+  color: #fff;
+  font-weight: 800;
+}
+
+.cart-total,
+.total-row,
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 800;
+}
+
+/* -----------------------------
+   Metrics / Operator
+----------------------------- */
+
+.metrics-grid,
+.stats-grid,
+.kpi-grid {
+  display: grid;
+  gap: clamp(12px, 1.5vw, 16px);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.metric-card,
+.stat-card,
+.kpi-card {
+  display: grid;
+  gap: 8px;
+  min-height: 110px;
+}
+
+.metric-label,
+.stat-label,
+.kpi-label {
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.metric-value,
+.stat-value,
+.kpi-value {
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  line-height: 1;
+  font-weight: 850;
+  color: #fff;
+}
+
+.metric-foot,
+.stat-foot,
+.kpi-foot {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* -----------------------------
+   Tables / Inventory
+----------------------------- */
+
+.table-wrap,
+.inventory-table-wrap {
+  overflow: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(8, 14, 21, 0.4);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 12px 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+td {
+  color: var(--text);
+  font-size: 0.94rem;
+}
+
+tr:hover td {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+/* -----------------------------
+   Logs / Console
+----------------------------- */
+
+.console,
+.log-panel,
+.operator-console,
+pre {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.015), rgba(255, 255, 255, 0)),
+    rgba(6, 10, 15, 0.88);
+  color: #d9f4ff;
+  box-shadow: var(--shadow-soft);
+}
+
+.console,
+.log-panel,
+.operator-console {
+  padding: 12px;
+}
+
+pre {
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    "Courier New",
+    monospace;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* -----------------------------
+   Utility Layout Classes
+----------------------------- */
+
+.row,
+.inline-row,
+.hstack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.col,
+.vstack {
+  display: grid;
+  gap: 10px;
+}
+
+.space-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.center {
+  display: grid;
+  place-items: center;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* -----------------------------
+   Visual FX Layer (v3 style)
+----------------------------- */
+
+.fx-enhanced {
+  position: relative;
+}
+
+.fx-enhanced::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 154, 60, 0.05), transparent 24%),
+    radial-gradient(circle at 80% 10%, rgba(89, 225, 255, 0.05), transparent 24%),
+    radial-gradient(circle at 50% 100%, rgba(155, 123, 255, 0.04), transparent 30%);
+  z-index: 0;
+}
+
+.fx-enhanced.scanlines::after,
+.scanlines::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.16;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.03) 0,
+      rgba(255, 255, 255, 0.00) 2px
+    );
+  background-size: 100% 4px;
+  mix-blend-mode: screen;
+}
+
+.glow-accent {
+  box-shadow: var(--glow-accent);
+}
+
+.glow-cyan {
+  box-shadow: var(--glow-cyan);
+}
+
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -140%;
+  width: 70%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transition: transform 600ms ease;
+}
+
+.shine:hover::after {
+  transform: translateX(240%);
+}
+
+/* -----------------------------
+   Safe Mode
+----------------------------- */
+
+.safe-mode *,
+.safe-mode *::before,
+.safe-mode *::after {
+  animation: none !important;
+  transition-duration: 0ms !important;
+}
+
+.safe-mode.fx-enhanced::before,
+.safe-mode.scanlines::after,
+.safe-mode .scanlines::after,
+.safe-mode .shine::after {
+  display: none !important;
+}
+
+/* -----------------------------
+   Responsive
+----------------------------- */
+
+@media (max-width: 900px) {
+  .hero-title,
+  .page-title,
+  h1 {
+    font-size: clamp(1.35rem, 6vw, 2rem);
+  }
+
+  .products-grid,
+  .product-grid,
+  .catalog-grid,
+  .grid-products {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell,
+  .shell,
+  .layout-root {
+    padding: 12px;
+  }
+
+  .panel,
+  .card,
+  .sidebar-panel,
+  .metric-card,
+  .console-card,
+  .checkout-card,
+  .glass,
+  .surface {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .cart-row,
+  .sidebar-row,
+  .order-row,
+  .line-item {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px;
+  }
+
+  .sidebar-thumb,
+  .cart-thumb,
+  .thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .toolbar,
+  .control-bar,
+  .filters,
+  .actions-row,
+  .row,
+  .inline-row,
+  .hstack,
+  .row-wrap,
+  .space-between {
+    gap: 8px;
+  }
+
+  .btn,
+  button,
+  .button {
+    width: 100%;
+  }
+
+  .product-actions .btn,
+  .product-actions button,
+  .card-actions .btn,
+  .card-actions button {
+    width: auto;
+  }
+}
+/* =========================================================
+   I AM THE ONE — FX PACK
+   Strobe + Glitter + 3D depth
+   Respects:
+   - .app-root
+   - .safe-mode
+   - .minimal-fx
+   - .product-card
+   - .fx-pulse
+========================================================= */
+
+:root {
+  --fx-teal: #21f3ff;
+  --fx-cyan: #7cf7ff;
+  --fx-orange: #ff8a3d;
+  --fx-violet: #8c6dff;
+  --fx-white: rgba(255,255,255,0.95);
+  --fx-shadow-deep: 0 30px 80px rgba(0, 0, 0, 0.45);
+  --fx-shadow-glow:
+    0 0 0 1px rgba(124, 247, 255, 0.14),
+    0 0 18px rgba(33, 243, 255, 0.18),
+    0 0 40px rgba(255, 138, 61, 0.12);
+}
+
+/* 3D stage */
+.app-root {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  overflow-x: hidden;
+}
+
+/* global glitter mist */
+.app-root::before,
+.app-root::after {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-root::before {
+  background:
+    radial-gradient(circle at 10% 20%, rgba(255,255,255,0.10) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 30% 70%, rgba(124,247,255,0.10) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 30%, rgba(255,138,61,0.12) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 85% 60%, rgba(255,255,255,0.09) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 50% 50%, rgba(140,109,255,0.08) 0 1px, transparent 1.6px);
+  background-size: 220px 220px, 260px 260px, 280px 280px, 240px 240px, 300px 300px;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  animation: fx-glitter-drift 18s linear infinite;
+}
+
+.app-root::after {
+  background:
+    linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(255,255,255,0.03) 25%,
+      transparent 45%,
+      rgba(33,243,255,0.05) 55%,
+      transparent 75%,
+      rgba(255,138,61,0.04) 100%
+    );
+  opacity: 0.5;
+  animation: fx-sheen-pan 11s linear infinite;
+}
+
+/* keep actual app above overlays */
+.topbar,
+.layout,
+.footer,
+.legal-wrap,
+.toast {
+  position: relative;
+  z-index: 1;
+}
+
+/* panels get depth */
+.panel,
+.card-block,
+.topbar,
+.footer,
+.legal {
+  transform-style: preserve-3d;
+  box-shadow: var(--fx-shadow-deep), var(--fx-shadow-glow);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
+/* layout tilt */
+.layout {
+  transform: rotateX(2.5deg);
+  transform-style: preserve-3d;
+}
+
+/* product card 3D treatment */
+.product-card {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform:
+    translateZ(0)
+    rotateX(0deg)
+    rotateY(0deg)
+    scale(1);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    filter 220ms ease;
+  box-shadow:
+    0 18px 40px rgba(0,0,0,0.35),
+    0 0 0 1px rgba(124,247,255,0.10),
+    0 0 26px rgba(33,243,255,0.10);
+}
+
+.product-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,0.16),
+      rgba(124,247,255,0.08) 22%,
+      transparent 42%,
+      rgba(255,138,61,0.12) 68%,
+      rgba(255,255,255,0.10)
+    );
+  opacity: 0.9;
+  mix-blend-mode: screen;
+}
+
+.product-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255,255,255,0.22) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 26%, rgba(124,247,255,0.20) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 30% 80%, rgba(255,138,61,0.18) 0 1px, transparent 2px),
+    radial-gradient(circle at 64% 72%, rgba(255,255,255,0.18) 0 1px, transparent 2px);
+  background-size: 130px 130px, 160px 160px, 150px 150px, 180px 180px;
+  opacity: 0.35;
+  animation: fx-card-glitter 5.6s linear infinite;
+}
+
+/* depth layers */
+.product-top,
+.product-main,
+.product-footer {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.product-top {
+  transform: translateZ(24px);
+}
+.product-main {
+  transform: translateZ(36px);
+}
+.product-footer {
+  transform: translateZ(28px);
+}
+
+.product-name,
+.product-price,
+.brand-title,
+.status-pill,
+.btn-primary {
+  text-shadow:
+    0 0 10px rgba(33,243,255,0.20),
+    0 0 18px rgba(255,138,61,0.12);
+}
+
+/* hover = real 3D pop */
+.product-card:hover {
+  transform:
+    translateY(-8px)
+    rotateX(7deg)
+    rotateY(-7deg)
+    scale(1.02);
+  box-shadow:
+    0 28px 60px rgba(0,0,0,0.48),
+    0 0 0 1px rgba(124,247,255,0.18),
+    0 0 32px rgba(33,243,255,0.16),
+    0 0 65px rgba(255,138,61,0.12);
+  filter: saturate(1.08);
+}
+
+/* active buttons / chips glow */
+.chip-active,
+.btn-primary,
+.status-pill.ok {
+  box-shadow:
+    0 0 0 1px rgba(124,247,255,0.22),
+    0 0 20px rgba(33,243,255,0.18),
+    0 0 40px rgba(255,138,61,0.12);
+}
+
+/* animated pulse on cards that already use fx-pulse */
+.app-root:not(.minimal-fx) .fx-pulse {
+  animation: fx-card-breathe 3.8s ease-in-out infinite;
+}
+
+/* enhanced-only strobe */
+.app-root:not(.safe-mode):not(.minimal-fx) .product-card:hover,
+.app-root:not(.safe-mode):not(.minimal-fx) .btn-primary:hover,
+.app-root:not(.safe-mode):not(.minimal-fx) .chip-active {
+  animation:
+    fx-card-breathe 2.8s ease-in-out infinite,
+    fx-strobe 1.15s steps(2, end) infinite;
+}
+
+/* enhanced-only topbar shimmer */
+.app-root:not(.safe-mode):not(.minimal-fx) .topbar,
+.app-root:not(.safe-mode):not(.minimal-fx) .panel {
+  animation: fx-surface-float 6s ease-in-out infinite;
+}
+
+/* safe mode keeps glitter/depth but kills hard strobe */
+.app-root.safe-mode .product-card,
+.app-root.safe-mode .panel,
+.app-root.safe-mode .topbar {
+  animation: none !important;
+}
+
+.app-root.safe-mode .product-card:hover {
+  transform:
+    translateY(-4px)
+    rotateX(3deg)
+    rotateY(-3deg)
+    scale(1.01);
+}
+
+/* minimal fx strips heavy extras */
+.app-root.minimal-fx::before,
+.app-root.minimal-fx::after,
+.app-root.minimal-fx .product-card::after {
+  opacity: 0.12;
+  animation: none;
+}
+
+.app-root.minimal-fx .layout {
+  transform: none;
+}
+
+.app-root.minimal-fx .product-card:hover {
+  transform: translateY(-4px) scale(1.01);
+}
+
+/* product image gets glass shine */
+.product-top {
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.product-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      125deg,
+      rgba(255,255,255,0.00) 0%,
+      rgba(255,255,255,0.18) 22%,
+      rgba(255,255,255,0.04) 38%,
+      rgba(124,247,255,0.10) 55%,
+      rgba(255,255,255,0.00) 74%
+    );
+  transform: translateX(-120%);
+  animation: fx-image-sheen 4.4s ease-in-out infinite;
+}
+
+/* toast pops in like hologram */
+.toast {
+  box-shadow:
+    0 18px 40px rgba(0,0,0,0.35),
+    0 0 0 1px rgba(124,247,255,0.16),
+    0 0 24px rgba(33,243,255,0.18);
+  animation: fx-toast-in 260ms ease-out;
+}
+
+/* scanline option across whole scene */
+.app-root:not(.safe-mode):not(.minimal-fx) {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 100% 4px;
+}
+
+/* keyframes */
+@keyframes fx-card-breathe {
+  0%, 100% {
+    box-shadow:
+      0 18px 40px rgba(0,0,0,0.35),
+      0 0 0 1px rgba(124,247,255,0.10),
+      0 0 20px rgba(33,243,255,0.08);
+  }
+  50% {
+    box-shadow:
+      0 24px 56px rgba(0,0,0,0.44),
+      0 0 0 1px rgba(124,247,255,0.18),
+      0 0 30px rgba(33,243,255,0.18),
+      0 0 50px rgba(255,138,61,0.10);
+  }
+}
+
+@keyframes fx-strobe {
+  0%, 100% {
+    filter: brightness(1) saturate(1.04);
+  }
+  50% {
+    filter: brightness(1.16) saturate(1.18);
+  }
+}
+
+@keyframes fx-glitter-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-40px, -28px, 0) rotate(1.4deg);
+  }
+}
+
+@keyframes fx-card-glitter {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-14px, 10px, 0);
+  }
+}
+
+@keyframes fx-sheen-pan {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(12%);
+  }
+}
+
+@keyframes fx-image-sheen {
+  0%, 100% {
+    transform: translateX(-120%);
+  }
+  45%, 60% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes fx-surface-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes fx-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* reduce motion support */
+@media (prefers-reduced-motion: reduce) {
+  .app-root *,
+  .app-root::before,
+  .app-root::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .layout,
+  .product-card,
+  .product-card:hover {
+    transform: none !important;
+  }
+}
+/* =========================================================
+   I AM THE ONE — FX PACK
+   Strobe + Glitter + 3D depth
+   Respects:
+   - .app-root
+   - .safe-mode
+   - .minimal-fx
+   - .product-card
+   - .fx-pulse
+========================================================= */
+
+:root {
+  --fx-teal: #21f3ff;
+  --fx-cyan: #7cf7ff;
+  --fx-orange: #ff8a3d;
+  --fx-violet: #8c6dff;
+  --fx-white: rgba(255,255,255,0.95);
+  --fx-shadow-deep: 0 30px 80px rgba(0, 0, 0, 0.45);
+  --fx-shadow-glow:
+    0 0 0 1px rgba(124, 247, 255, 0.14),
+    0 0 18px rgba(33, 243, 255, 0.18),
+    0 0 40px rgba(255, 138, 61, 0.12);
+}
+
+/* 3D stage */
+.app-root {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  overflow-x: hidden;
+}
+
+/* global glitter mist */
+.app-root::before,
+.app-root::after {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-root::before {
+  background:
+    radial-gradient(circle at 10% 20%, rgba(255,255,255,0.10) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 30% 70%, rgba(124,247,255,0.10) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 30%, rgba(255,138,61,0.12) 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 85% 60%, rgba(255,255,255,0.09) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 50% 50%, rgba(140,109,255,0.08) 0 1px, transparent 1.6px);
+  background-size: 220px 220px, 260px 260px, 280px 280px, 240px 240px, 300px 300px;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  animation: fx-glitter-drift 18s linear infinite;
+}
+
+.app-root::after {
+  background:
+    linear-gradient(
+      115deg,
+      transparent 0%,
+      rgba(255,255,255,0.03) 25%,
+      transparent 45%,
+      rgba(33,243,255,0.05) 55%,
+      transparent 75%,
+      rgba(255,138,61,0.04) 100%
+    );
+  opacity: 0.5;
+  animation: fx-sheen-pan 11s linear infinite;
+}
+
+/* keep actual app above overlays */
+.topbar,
+.layout,
+.footer,
+.legal-wrap,
+.toast {
+  position: relative;
+  z-index: 1;
+}
+
+/* panels get depth */
+.panel,
+.card-block,
+.topbar,
+.footer,
+.legal {
+  transform-style: preserve-3d;
+  box-shadow: var(--fx-shadow-deep), var(--fx-shadow-glow);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
+/* layout tilt */
+.layout {
+  transform: rotateX(2.5deg);
+  transform-style: preserve-3d;
+}
+
+/* product card 3D treatment */
+.product-card {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform:
+    translateZ(0)
+    rotateX(0deg)
+    rotateY(0deg)
+    scale(1);
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    filter 220ms ease;
+  box-shadow:
+    0 18px 40px rgba(0,0,0,0.35),
+    0 0 0 1px rgba(124,247,255,0.10),
+    0 0 26px rgba(33,243,255,0.10);
+}
+
+.product-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,0.16),
+      rgba(124,247,255,0.08) 22%,
+      transparent 42%,
+      rgba(255,138,61,0.12) 68%,
+      rgba(255,255,255,0.10)
+    );
+  opacity: 0.9;
+  mix-blend-mode: screen;
+}
+
+.product-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255,255,255,0.22) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 26%, rgba(124,247,255,0.20) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 30% 80%, rgba(255,138,61,0.18) 0 1px, transparent 2px),
+    radial-gradient(circle at 64% 72%, rgba(255,255,255,0.18) 0 1px, transparent 2px);
+  background-size: 130px 130px, 160px 160px, 150px 150px, 180px 180px;
+  opacity: 0.35;
+  animation: fx-card-glitter 5.6s linear infinite;
+}
+
+/* depth layers */
+.product-top,
+.product-main,
+.product-footer {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.product-top {
+  transform: translateZ(24px);
+}
+.product-main {
+  transform: translateZ(36px);
+}
+.product-footer {
+  transform: translateZ(28px);
+}
+
+.product-name,
+.product-price,
+.brand-title,
+.status-pill,
+.btn-primary {
+  text-shadow:
+    0 0 10px rgba(33,243,255,0.20),
+    0 0 18px rgba(255,138,61,0.12);
+}
+
+/* hover = real 3D pop */
+.product-card:hover {
+  transform:
+    translateY(-8px)
+    rotateX(7deg)
+    rotateY(-7deg)
+    scale(1.02);
+  box-shadow:
+    0 28px 60px rgba(0,0,0,0.48),
+    0 0 0 1px rgba(124,247,255,0.18),
+    0 0 32px rgba(33,243,255,0.16),
+    0 0 65px rgba(255,138,61,0.12);
+  filter: saturate(1.08);
+}
+
+/* active buttons / chips glow */
+.chip-active,
+.btn-primary,
+.status-pill.ok {
+  box-shadow:
+    0 0 0 1px rgba(124,247,255,0.22),
+    0 0 20px rgba(33,243,255,0.18),
+    0 0 40px rgba(255,138,61,0.12);
+}
+
+/* animated pulse on cards that already use fx-pulse */
+.app-root:not(.minimal-fx) .fx-pulse {
+  animation: fx-card-breathe 3.8s ease-in-out infinite;
+}
+
+/* enhanced-only strobe */
+.app-root:not(.safe-mode):not(.minimal-fx) .product-card:hover,
+.app-root:not(.safe-mode):not(.minimal-fx) .btn-primary:hover,
+.app-root:not(.safe-mode):not(.minimal-fx) .chip-active {
+  animation:
+    fx-card-breathe 2.8s ease-in-out infinite,
+    fx-strobe 1.15s steps(2, end) infinite;
+}
+
+/* enhanced-only topbar shimmer */
+.app-root:not(.safe-mode):not(.minimal-fx) .topbar,
+.app-root:not(.safe-mode):not(.minimal-fx) .panel {
+  animation: fx-surface-float 6s ease-in-out infinite;
+}
+
+/* safe mode keeps glitter/depth but kills hard strobe */
+.app-root.safe-mode .product-card,
+.app-root.safe-mode .panel,
+.app-root.safe-mode .topbar {
+  animation: none !important;
+}
+
+.app-root.safe-mode .product-card:hover {
+  transform:
+    translateY(-4px)
+    rotateX(3deg)
+    rotateY(-3deg)
+    scale(1.01);
+}
+
+/* minimal fx strips heavy extras */
+.app-root.minimal-fx::before,
+.app-root.minimal-fx::after,
+.app-root.minimal-fx .product-card::after {
+  opacity: 0.12;
+  animation: none;
+}
+
+.app-root.minimal-fx .layout {
+  transform: none;
+}
+
+.app-root.minimal-fx .product-card:hover {
+  transform: translateY(-4px) scale(1.01);
+}
+
+/* product image gets glass shine */
+.product-top {
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.product-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      125deg,
+      rgba(255,255,255,0.00) 0%,
+      rgba(255,255,255,0.18) 22%,
+      rgba(255,255,255,0.04) 38%,
+      rgba(124,247,255,0.10) 55%,
+      rgba(255,255,255,0.00) 74%
+    );
+  transform: translateX(-120%);
+  animation: fx-image-sheen 4.4s ease-in-out infinite;
+}
+
+/* toast pops in like hologram */
+.toast {
+  box-shadow:
+    0 18px 40px rgba(0,0,0,0.35),
+    0 0 0 1px rgba(124,247,255,0.16),
+    0 0 24px rgba(33,243,255,0.18);
+  animation: fx-toast-in 260ms ease-out;
+}
+
+/* scanline option across whole scene */
+.app-root:not(.safe-mode):not(.minimal-fx) {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 100% 4px;
+}
+
+/* keyframes */
+@keyframes fx-card-breathe {
+  0%, 100% {
+    box-shadow:
+      0 18px 40px rgba(0,0,0,0.35),
+      0 0 0 1px rgba(124,247,255,0.10),
+      0 0 20px rgba(33,243,255,0.08);
+  }
+  50% {
+    box-shadow:
+      0 24px 56px rgba(0,0,0,0.44),
+      0 0 0 1px rgba(124,247,255,0.18),
+      0 0 30px rgba(33,243,255,0.18),
+      0 0 50px rgba(255,138,61,0.10);
+  }
+}
+
+@keyframes fx-strobe {
+  0%, 100% {
+    filter: brightness(1) saturate(1.04);
+  }
+  50% {
+    filter: brightness(1.16) saturate(1.18);
+  }
+}
+
+@keyframes fx-glitter-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-40px, -28px, 0) rotate(1.4deg);
+  }
+}
+
+@keyframes fx-card-glitter {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-14px, 10px, 0);
+  }
+}
+
+@keyframes fx-sheen-pan {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(12%);
+  }
+}
+
+@keyframes fx-image-sheen {
+  0%, 100% {
+    transform: translateX(-120%);
+  }
+  45%, 60% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes fx-surface-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes fx-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* reduce motion support */
+@media (prefers-reduced-motion: reduce) {
+  .app-root *,
+  .app-root::before,
+  .app-root::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .layout,
+  .product-card,
+  .product-card:hover {
+    transform: none !important;
+  }
+}
+/* =========================================================
+   OPERATOR MATCH PACK
+   Works if operator view uses common panel/card/button names
+========================================================= */
+
+.operator-app,
+.operator-shell,
+.operator-root {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.operator-app .panel,
+.operator-shell .panel,
+.operator-root .panel,
+.operator-panel,
+.operator-card,
+.metric-card,
+.status-card,
+.console-panel,
+.inventory-panel,
+.orders-panel {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 20px 48px rgba(0,0,0,0.34),
+    0 0 0 1px rgba(124,247,255,0.10),
+    0 0 24px rgba(33,243,255,0.08);
+}
+
+.operator-app .panel::before,
+.operator-shell .panel::before,
+.operator-root .panel::before,
+.operator-panel::before,
+.operator-card::before,
+.metric-card::before,
+.status-card::before,
+.console-panel::before,
+.inventory-panel::before,
+.orders-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,0.06),
+      transparent 26%,
+      rgba(124,247,255,0.05) 58%,
+      transparent 100%
+    );
+}
+
+.operator-app .topbar,
+.operator-shell .topbar,
+.operator-root .topbar,
+.operator-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    0 12px 32px rgba(0,0,0,0.28),
+    0 0 0 1px rgba(124,247,255,0.08);
+}
+
+.metric-card,
+.status-card {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.metric-card:hover,
+.status-card:hover,
+.operator-card:hover,
+.console-panel:hover {
+  transform: translateY(-4px) rotateX(3deg) rotateY(-3deg);
+  box-shadow:
+    0 24px 52px rgba(0,0,0,0.40),
+    0 0 0 1px rgba(124,247,255,0.16),
+    0 0 28px rgba(33,243,255,0.12),
+    0 0 52px rgba(255,138,61,0.08);
+}
+
+.metric-card .value,
+.status-card .value,
+.operator-stat-value,
+.system-status,
+.kpi-value {
+  text-shadow:
+    0 0 10px rgba(33,243,255,0.20),
+    0 0 18px rgba(255,138,61,0.12);
+}
+
+.operator-app .btn,
+.operator-shell .btn,
+.operator-root .btn,
+.operator-actions .btn,
+.console-actions .btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.operator-app .btn-primary,
+.operator-shell .btn-primary,
+.operator-root .btn-primary,
+.operator-actions .btn-primary,
+.console-actions .btn-primary {
+  border: 1px solid rgba(124,247,255,0.18);
+  box-shadow:
+    0 0 0 1px rgba(124,247,255,0.14),
+    0 0 18px rgba(33,243,255,0.12),
+    0 0 36px rgba(255,138,61,0.08);
+}
+
+.operator-app .btn-primary::after,
+.operator-shell .btn-primary::after,
+.operator-root .btn-primary::after,
+.operator-actions .btn-primary::after,
+.console-actions .btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255,255,255,0.18) 35%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  animation: fx-image-sheen 4.6s ease-in-out infinite;
+}
+
+.operator-app .btn:hover,
+.operator-shell .btn:hover,
+.operator-root .btn:hover,
+.operator-actions .btn:hover,
+.console-actions .btn:hover {
+  transform: translateY(-1px);
+}
+
+.inventory-table,
+.operator-table,
+.console-table,
+.orders-table {
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.03),
+    0 16px 36px rgba(0,0,0,0.22);
+}
+
+.inventory-table tr,
+.operator-table tr,
+.console-table tr,
+.orders-table tr,
+.operator-row {
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.inventory-table tr:hover,
+.operator-table tr:hover,
+.console-table tr:hover,
+.orders-table tr:hover,
+.operator-row:hover {
+  background: rgba(124,247,255,0.05);
+}
+
+.system-green,
+.status-green,
+.ok,
+.online,
+.healthy {
+  box-shadow:
+    0 0 0 1px rgba(124,247,255,0.16),
+    0 0 16px rgba(33,243,255,0.12);
+}
+
+.system-warn,
+.status-warn,
+.warn {
+  box-shadow:
+    0 0 0 1px rgba(255,180,90,0.16),
+    0 0 16px rgba(255,160,70,0.12);
+}
+
+.system-bad,
+.status-bad,
+.error,
+.offline {
+  box-shadow:
+    0 0 0 1px rgba(255,120,120,0.16),
+    0 0 16px rgba(255,90,90,0.12);
+}
+
+/* Enhanced mode only */
+.app-root:not(.safe-mode):not(.minimal-fx) .metric-card,
+.app-root:not(.safe-mode):not(.minimal-fx) .status-card,
+.app-root:not(.safe-mode):not(.minimal-fx) .operator-card,
+.app-root:not(.safe-mode):not(.minimal-fx) .console-panel {
+  animation: fx-card-breathe 3.6s ease-in-out infinite;
+}
+/* =========================================================
+   WOLF OS — ORANGE / TEAL HOLOGRAM THEME PASS
+========================================================= */
+
+:root {
+  --wolf-bg-0: #041116;
+  --wolf-bg-1: #071a20;
+  --wolf-bg-2: #0b232b;
+
+  --wolf-teal: #27f0ff;
+  --wolf-teal-soft: rgba(39, 240, 255, 0.16);
+  --wolf-orange: #ff8a3d;
+  --wolf-orange-soft: rgba(255, 138, 61, 0.16);
+  --wolf-gold: #ffc76a;
+  --wolf-white: rgba(255, 255, 255, 0.94);
+  --wolf-muted: rgba(255, 255, 255, 0.70);
+
+  --wolf-border: rgba(39, 240, 255, 0.12);
+  --wolf-panel:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.06),
+      rgba(255,255,255,0.03)
+    );
+  --wolf-glow:
+    0 0 0 1px rgba(39,240,255,0.10),
+    0 0 22px rgba(39,240,255,0.10),
+    0 0 44px rgba(255,138,61,0.07);
+}
+
+/* whole scene */
+.app-root,
+.operator-app,
+.operator-shell,
+.operator-root {
+  background:
+    radial-gradient(circle at 12% 12%, rgba(255,138,61,0.10), transparent 22%),
+    radial-gradient(circle at 88% 16%, rgba(39,240,255,0.10), transparent 24%),
+    radial-gradient(circle at 50% 85%, rgba(255,199,106,0.05), transparent 30%),
+    linear-gradient(180deg, var(--wolf-bg-2), var(--wolf-bg-0));
+  color: var(--wolf-white);
+}
+
+/* hologram grid */
+.app-root::selection,
+.operator-app::selection,
+.operator-shell::selection,
+.operator-root::selection {
+  background: rgba(39, 240, 255, 0.22);
+  color: white;
+}
+
+/* global headings */
+h1,
+h2,
+h3,
+.brand-title,
+.legal-brand,
+.product-name,
+.card-block-header strong,
+.panel h2,
+.metric-card .value,
+.status-card .value,
+.kpi-value,
+.system-status {
+  color: var(--wolf-white);
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 12px rgba(39,240,255,0.18),
+    0 0 20px rgba(255,138,61,0.10);
+}
+
+/* subtitles / secondary */
+.brand-subtitle,
+.panel-subtitle,
+.card-note,
+.safety-help,
+.cart-line-meta,
+.product-meta,
+.legal-mid,
+.legal-note,
+.fx-label {
+  color: var(--wolf-muted);
+}
+
+/* premium glass surfaces */
+.topbar,
+.panel,
+.card-block,
+.footer,
+.legal,
+.operator-panel,
+.operator-card,
+.metric-card,
+.status-card,
+.console-panel,
+.inventory-panel,
+.orders-panel {
+  background: var(--wolf-panel);
+  border: 1px solid var(--wolf-border);
+  box-shadow:
+    0 18px 48px rgba(0,0,0,0.34),
+    var(--wolf-glow);
+}
+
+/* orange/teal edge line */
+.topbar::before,
+.panel::before,
+.card-block::before,
+.operator-panel::before,
+.operator-card::before,
+.metric-card::before,
+.status-card::before,
+.console-panel::before,
+.inventory-panel::before,
+.orders-panel::before {
+  box-shadow:
+    inset 1px 0 0 rgba(255,138,61,0.08),
+    inset -1px 0 0 rgba(39,240,255,0.08);
+}
+
+/* buttons */
+.btn,
+.chip,
+.catalog-select,
+.catalog-search {
+  color: var(--wolf-white);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.06),
+      rgba(255,255,255,0.03)
+    );
+  border: 1px solid rgba(39,240,255,0.10);
+}
+
+.btn-primary {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,138,61,0.24),
+      rgba(39,240,255,0.16)
+    );
+  border: 1px solid rgba(39,240,255,0.18);
+  color: white;
+}
+
+.btn-primary:hover,
+.chip-active {
+  border-color: rgba(39,240,255,0.22);
+  box-shadow:
+    0 0 0 1px rgba(39,240,255,0.16),
+    0 0 22px rgba(39,240,255,0.14),
+    0 0 44px rgba(255,138,61,0.10);
+}
+
+.btn-secondary:hover,
+.chip:hover,
+.catalog-select:hover,
+.catalog-search:hover {
+  border-color: rgba(255,138,61,0.16);
+  box-shadow:
+    0 0 0 1px rgba(255,138,61,0.10),
+    0 0 16px rgba(255,138,61,0.08);
+}
+
+/* status */
+.status-pill,
+.badge-soft,
+.pill,
+.pill-category,
+.pill-ok,
+.pill-warn,
+.pill-danger {
+  border: 1px solid rgba(39,240,255,0.12);
+  backdrop-filter: blur(8px);
+}
+
+.pill-ok,
+.status-pill.ok {
+  background: linear-gradient(
+    135deg,
+    rgba(39,240,255,0.18),
+    rgba(255,138,61,0.08)
+  );
+}
+
+.pill-warn {
+  background: linear-gradient(
+    135deg,
+    rgba(255,199,106,0.16),
+    rgba(255,138,61,0.10)
+  );
+}
+
+.pill-danger,
+.status-pill.bad {
+  background: linear-gradient(
+    135deg,
+    rgba(255,90,90,0.18),
+    rgba(255,138,61,0.08)
+  );
+}
+
+/* catalog cards */
+.product-card {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.06),
+      rgba(255,255,255,0.03)
+    );
+  border: 1px solid rgba(39,240,255,0.10);
+}
+
+.product-card:hover {
+  border-color: rgba(39,240,255,0.18);
+}
+
+.product-price {
+  color: #fff4e7;
+}
+
+.product-description {
+  color: var(--wolf-muted);
+}
+
+.product-overlay {
+  background: linear-gradient(
+    135deg,
+    rgba(0,0,0,0.48),
+    rgba(255,90,90,0.22)
+  );
+  color: white;
+  letter-spacing: 0.10em;
+}
+
+/* cart */
+.cart-line {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.05),
+      rgba(255,255,255,0.025)
+    );
+  border: 1px solid rgba(39,240,255,0.10);
+}
+
+.cart-line-name {
+  color: var(--wolf-white);
+}
+
+.cart-line-qty {
+  color: #fff4e7;
+}
+
+/* tables / operator rows */
+.inventory-table,
+.operator-table,
+.console-table,
+.orders-table {
+  border: 1px solid rgba(39,240,255,0.10);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.04),
+      rgba(255,255,255,0.02)
+    );
+}
+
+.inventory-table th,
+.operator-table th,
+.console-table th,
+.orders-table th {
+  color: #ffe7cf;
+  background: rgba(255,138,61,0.08);
+}
+
+.inventory-table td,
+.operator-table td,
+.console-table td,
+.orders-table td {
+  border-color: rgba(39,240,255,0.08);
+}
+
+/* metric cards */
+.metric-card,
+.status-card,
+.operator-card {
+  position: relative;
+}
+
+.metric-card::after,
+.status-card::after,
+.operator-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 10px 12px;
+  height: 2px;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255,138,61,0.0),
+      rgba(255,138,61,0.8),
+      rgba(39,240,255,0.9),
+      rgba(39,240,255,0.0)
+    );
+  opacity: 0.8;
+}
+
+/* footer / legal */
+.footer,
+.legal {
+  color: var(--wolf-muted);
+}
+
+.legal-top,
+.legal-right {
+  color: var(--wolf-white);
+}
+
+/* subtle animated hologram only when enhanced */
+.app-root:not(.safe-mode):not(.minimal-fx) .topbar,
+.app-root:not(.safe-mode):not(.minimal-fx) .panel,
+.app-root:not(.safe-mode):not(.minimal-fx) .card-block,
+.app-root:not(.safe-mode):not(.minimal-fx) .operator-card,
+.app-root:not(.safe-mode):not(.minimal-fx) .metric-card,
+.app-root:not(.safe-mode):not(.minimal-fx) .status-card {
+  animation: wolf-holo-float 7s ease-in-out infinite;
+}
+
+@keyframes wolf-holo-float {
+  0%, 100% {
+    filter: saturate(1) brightness(1);
+  }
+  50% {
+    filter: saturate(1.05) brightness(1.03);
+  }
+}
+/* =========================================================
+   CYBER TEAL OVERRIDE
+   paste at very bottom of styles.css
+========================================================= */
+
+:root {
+  --wolf-bg-0: #031118;
+  --wolf-bg-1: #071923;
+  --wolf-bg-2: #0a2230;
+
+  --wolf-teal: #19f0ff;
+  --wolf-teal-soft: rgba(25, 240, 255, 0.18);
+  --wolf-teal-bright: #7af7ff;
+  --wolf-cyan: #4deaff;
+  --wolf-ice: #dffcff;
+  --wolf-white: rgba(255, 255, 255, 0.95);
+  --wolf-muted: rgba(220, 245, 248, 0.72);
+
+  --wolf-border: rgba(25, 240, 255, 0.14);
+  --wolf-panel:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.06),
+      rgba(255,255,255,0.025)
+    );
+  --wolf-glow:
+    0 0 0 1px rgba(25,240,255,0.12),
+    0 0 20px rgba(25,240,255,0.12),
+    0 0 48px rgba(77,234,255,0.08);
+}
+
+/* full scene */
+.app-root,
+.operator-app,
+.operator-shell,
+.operator-root {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(25,240,255,0.12), transparent 24%),
+    radial-gradient(circle at 88% 14%, rgba(122,247,255,0.10), transparent 24%),
+    radial-gradient(circle at 50% 85%, rgba(77,234,255,0.07), transparent 30%),
+    linear-gradient(180deg, var(--wolf-bg-2), var(--wolf-bg-0));
+  color: var(--wolf-white);
+}
+
+/* glass surfaces */
+.topbar,
+.panel,
+.card-block,
+.footer,
+.legal,
+.operator-panel,
+.operator-card,
+.metric-card,
+.status-card,
+.console-panel,
+.inventory-panel,
+.orders-panel,
+.product-card,
+.cart-line {
+  background: var(--wolf-panel);
+  border: 1px solid var(--wolf-border);
+  box-shadow:
+    0 18px 48px rgba(0,0,0,0.34),
+    var(--wolf-glow);
+}
+
+/* text */
+h1,
+h2,
+h3,
+.brand-title,
+.legal-brand,
+.product-name,
+.card-block-header strong,
+.panel h2,
+.metric-card .value,
+.status-card .value,
+.kpi-value,
+.system-status,
+.product-price {
+  color: var(--wolf-ice);
+  text-shadow:
+    0 0 12px rgba(25,240,255,0.20),
+    0 0 22px rgba(77,234,255,0.10);
+}
+
+.brand-subtitle,
+.panel-subtitle,
+.card-note,
+.safety-help,
+.cart-line-meta,
+.product-meta,
+.legal-mid,
+.legal-note,
+.fx-label,
+.product-description {
+  color: var(--wolf-muted);
+}
+
+/* controls */
+.btn,
+.chip,
+.catalog-select,
+.catalog-search {
+  color: var(--wolf-white);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.06),
+      rgba(255,255,255,0.025)
+    );
+  border: 1px solid rgba(25,240,255,0.12);
+}
+
+.btn-primary,
+.chip-active {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(25,240,255,0.22),
+      rgba(77,234,255,0.12)
+    );
+  border: 1px solid rgba(25,240,255,0.20);
+  box-shadow:
+    0 0 0 1px rgba(25,240,255,0.14),
+    0 0 22px rgba(25,240,255,0.14),
+    0 0 44px rgba(77,234,255,0.08);
+}
+
+.btn-primary:hover,
+.chip-active:hover,
+.btn:hover,
+.chip:hover,
+.catalog-select:hover,
+.catalog-search:hover {
+  border-color: rgba(122,247,255,0.22);
+  box-shadow:
+    0 0 0 1px rgba(122,247,255,0.16),
+    0 0 24px rgba(25,240,255,0.16),
+    0 0 52px rgba(77,234,255,0.10);
+}
+
+/* status + pills */
+.status-pill,
+.badge-soft,
+.pill,
+.pill-category,
+.pill-ok,
+.pill-warn,
+.pill-danger {
+  border: 1px solid rgba(25,240,255,0.14);
+  color: var(--wolf-ice);
+  backdrop-filter: blur(8px);
+}
+
+.pill-ok,
+.status-pill.ok,
+.badge-soft {
+  background: linear-gradient(
+    135deg,
+    rgba(25,240,255,0.18),
+    rgba(77,234,255,0.08)
+  );
+}
+
+.pill-warn {
+  background: linear-gradient(
+    135deg,
+    rgba(25,240,255,0.16),
+    rgba(122,247,255,0.08)
+  );
+}
+
+.pill-danger,
+.status-pill.bad {
+  background: linear-gradient(
+    135deg,
+    rgba(0,180,210,0.18),
+    rgba(25,240,255,0.08)
+  );
+}
+
+/* cards */
+.product-card:hover,
+.metric-card:hover,
+.status-card:hover,
+.operator-card:hover,
+.console-panel:hover {
+  border-color: rgba(122,247,255,0.22);
+  box-shadow:
+    0 24px 56px rgba(0,0,0,0.42),
+    0 0 0 1px rgba(122,247,255,0.16),
+    0 0 28px rgba(25,240,255,0.16),
+    0 0 60px rgba(77,234,255,0.10);
+}
+
+/* overlay / tables */
+.product-overlay {
+  background: linear-gradient(
+    135deg,
+    rgba(0,10,16,0.62),
+    rgba(25,240,255,0.18)
+  );
+  color: var(--wolf-ice);
+}
+
+.inventory-table,
+.operator-table,
+.console-table,
+.orders-table {
+  border: 1px solid rgba(25,240,255,0.10);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,0.04),
+      rgba(255,255,255,0.02)
+    );
+}
+
+.inventory-table th,
+.operator-table th,
+.console-table th,
+.orders-table th {
+  color: var(--wolf-ice);
+  background: rgba(25,240,255,0.08);
+}
+
+.inventory-table td,
+.operator-table td,
+.console-table td,
+.orders-table td {
+  border-color: rgba(25,240,255,0.08);
+}
+
+/* metric underline */
+.metric-card::after,
+.status-card::after,
+.operator-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 10px 12px;
+  height: 2px;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(25,240,255,0),
+      rgba(25,240,255,0.9),
+      rgba(122,247,255,0.95),
+      rgba(25,240,255,0)
+    );
+  opacity: 0.9;
+}
+
+/* footer/legal */
+.footer,
+.legal,
+.legal-top,
+.legal-right {
+  color: var(--wolf-muted);
+}
+
+/* enhanced hologram shimmer */
+.app-root:not(.safe-mode):not(.minimal-fx) .topbar,
+.app-root:not(.safe-mode):not(.minimal-fx) .panel,
+.app-root:not(.safe-mode):not(.minimal-fx) .card-block,
+.app-root:not(.safe-mode):not(.minimal-fx) .operator-card,
+.app-root:not(.safe-mode):not(.minimal-fx) .metric-card,
+.app-root:not(.safe-mode):not(.minimal-fx) .status-card {
+  animation: cyber-teal-float 7s ease-in-out infinite;
+}
+
+@keyframes cyber-teal-float {
+  0%, 100% {
+    filter: saturate(1) brightness(1);
+  }
+  50% {
+    filter: saturate(1.08) brightness(1.03);
+  }
+}
+/* =========================================================
+   SCALE STABILIZER PATCH
+========================================================= */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.app-root,
+.operator-app,
+.operator-shell,
+.operator-root {
+  perspective: none !important;
+  transform: none !important;
+}
+
+.layout {
+  transform: none !important;
+  transform-style: flat !important;
+}
+
+.topbar,
+.panel,
+.card-block,
+.footer,
+.legal,
+.operator-panel,
+.operator-card,
+.metric-card,
+.status-card,
+.console-panel,
+.inventory-panel,
+.orders-panel {
+  transform: none !important;
+}
+
+/* keep 3D only on individual cards if wanted */
+.product-card {
+  transform: translateY(0) !important;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+}
+
+.product-card:hover {
+  transform: translateY(-6px) scale(1.01) !important;
+}
+
+/* operator cards too */
+.metric-card:hover,
+.status-card:hover,
+.operator-card:hover,
+.console-panel:hover {
+  transform: translateY(-4px) scale(1.01) !important;
+}
+
+/* stop image zoom from feeling oversized */
+.product-card:hover .product-top img,
+.product-card:hover .product-top picture,
+.product-card:hover .product-top canvas {
+  transform: scale(1.02) !important;
+}
+
+/* mobile / smaller screens = zero transform weirdness */
+@media (max-width: 1100px) {
+  .layout,
+  .product-card,
+  .product-card:hover,
+  .metric-card:hover,
+  .status-card:hover,
+  .operator-card:hover,
+  .console-panel:hover {
+    transform: none !important;
+  }
+}
+/* =========================================================
+   SCALE STABILIZER PATCH
+========================================================= */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.app-root,
+.operator-app,
+.operator-shell,
+.operator-root {
+  perspective: none !important;
+  transform: none !important;
+}
+
+.layout {
+  transform: none !important;
+  transform-style: flat !important;
+}
+
+.topbar,
+.panel,
+.card-block,
+.footer,
+.legal,
+.operator-panel,
+.operator-card,
+.metric-card,
+.status-card,
+.console-panel,
+.inventory-panel,
+.orders-panel {
+  transform: none !important;
+}
+
+/* keep 3D only on individual cards if wanted */
+.product-card {
+  transform: translateY(0) !important;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+}
+
+.product-card:hover {
+  transform: translateY(-6px) scale(1.01) !important;
+}
+
+/* operator cards too */
+.metric-card:hover,
+.status-card:hover,
+.operator-card:hover,
+.console-panel:hover {
+  transform: translateY(-4px) scale(1.01) !important;
+}
+
+/* stop image zoom from feeling oversized */
+.product-card:hover .product-top img,
+.product-card:hover .product-top picture,
+.product-card:hover .product-top canvas {
+  transform: scale(1.02) !important;
+}
+
+/* mobile / smaller screens = zero transform weirdness */
+@media (max-width: 1100px) {
+  .layout,
+  .product-card,
+  .product-card:hover,
+  .metric-card:hover,
+  .status-card:hover,
+  .operator-card:hover,
+  .console-panel:hover {
+    transform: none !important;
+  }
+}

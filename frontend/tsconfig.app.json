@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
+  },
+  "include": ["src"],
+  "exclude": [
+    "src/ConsoleApp.tsx",
+    "src/CustomerApp.tsx",
+    "src/OperatorApp.tsx",
+    "src/OperatorConsole.tsx",
+    "src/Legal.tsx",
+    "src/ProductImage.tsx",
+    "src/local_catalog.ts",
+    "src/hooks/useCatalogInventory.ts",
+    "src/components/CheckoutModal.tsx",
+    "src/components/ModeToggle.tsx"
+  ]
+}
